@@ -1,35 +1,64 @@
 # Scrollback and copying
 
-Every pane has its own scrollback. With `set -g history-limit 1000`,
-pmux keeps up to 1,000 scrolled-off rows per new pane plus its live screen.
-The server continues collecting output during detach.
+The pane-local copy views and tmux copy/paste commands on this page are available in the [verification branch](https://github.com/oodler577/p5-App-Pmux/tree/verify/pane-copy-mode). See [Platform verification](Platform-verification) for the desktop test status.
 
-- Wheel up over a shell pane or press **Ctrl-b [**.
-- Drag to select text in the pane where the selection started. Hold the
-  pointer at that pane's top or bottom edge to continue scrolling. On
-  release, pmux keeps the plain text in a paste buffer. Local Windows
-  sessions also try to copy it to the desktop clipboard.
-- In keyboard copy mode, use arrows or Page Up/Page Down. Use `g`/`G`
-  to jump to the beginning/end. Space starts a selection, Enter copies,
-  and `q` exits. **Ctrl-b ]** pastes the last buffer into the focused
-  pane.
-- Use `set -g mouse off` if the outer terminal should handle the mouse.
-  In Windows Terminal, Shift-drag uses the terminal's own selection.
+Each pane keeps its own history. With `set -g history-limit 1000`, new
+panes retain up to 1,000 scrolled-off rows plus the live screen. Output
+continues to arrive when you detach or open copy mode. An open copy
+view freezes its rows so you can switch panes or windows, or detach and
+reattach, without losing your place or your selection.
 
-To get everything retained in the target pane, including visible output:
+Press **Ctrl-b [** to open copy mode. With `set -g mouse on`, wheel up
+over a shell pane or drag within a pane to start a selection. Hold the
+pointer at the pane's top or bottom edge to scroll while you select.
+Dragging across a divider keeps the selection within the original
+pane. Releasing the button copies to a Pmux buffer.
+
+Set `mode-keys` in `~/.pmux.conf` to use the same keyboard layout as
+tmux. Pmux defaults to Emacs keys unless `VISUAL` or `EDITOR` contains
+`vi`.
+
+| Action | `set -wg mode-keys vi` | `set -wg mode-keys emacs` |
+| --- | --- | --- |
+| Move | Arrows or `h j k l` | Arrows or `Ctrl-f`, `Ctrl-p`, `Ctrl-n` |
+| Page up or down | Page Up or Page Down | Page Up or Page Down |
+| Oldest or newest row | `g`, `G` | `Alt-<`, `Alt->` |
+| Search forward or backward | `/`, `?` then Enter | `Ctrl-s`, `Ctrl-r` then Enter |
+| Repeat or reverse the search | `n`, `N` | `n`, `N` |
+| Start selection | Space | `Ctrl-Space` |
+| Copy and exit | Enter | `Alt-w` or `Ctrl-w` |
+| Leave copy mode | `q` | `q` |
+
+Search matches text within a displayed row. Use `bind-key -T
+copy-mode-vi` or `bind-key -T copy-mode` for custom keys. Common
+`send-keys -X` actions include `begin-selection`, `clear-selection`,
+`copy-selection`, `copy-selection-and-cancel`, `history-top`,
+`history-bottom`, and `cancel`.
+
+**Ctrl-b ]** pastes the latest Pmux buffer into the focused pane using
+`paste-buffer -p`. Use `paste-buffer -b NAME` for a named buffer, `-r`
+to preserve line feeds, `-s SEPARATOR` to replace them, and `-d` to
+delete the buffer after queuing the paste.
+
+On Windows, interactive copies also try to write to the system
+clipboard. Set `set -g set-clipboard off` to keep copies inside Pmux.
+The system clipboard and the Pmux paste buffer have separate contents.
+Use the host terminal's clipboard paste when available.
+
+To print all retained history and visible shell output for a pane:
 
 ```text
 pmux capture-pane -p -S - -t work:0.1
 ```
 
-Omit `-S -` for the visible screen only. Add `-J` to join soft wraps.
-For a direct file write:
+Omit `-S -` to capture only the screen. Add `-J` to join soft wraps.
+To save to a file:
 
 ```text
 pmux capture-pane -S - -t work:0.1 -b export
 pmux save-buffer -b export build.txt
 ```
 
-A full-screen program such as Pvim uses an alternate screen. Use copy
-mode for text currently showing in Pvim. Capture defaults to the
+Pvim uses an alternate screen. Open copy mode in the Pvim pane to
+select text visible in the editor. `capture-pane` reads the pane's
 underlying shell screen and history.

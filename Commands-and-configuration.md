@@ -1,5 +1,7 @@
 # Commands and configuration
 
+The pane-local copy views and tmux copy/paste commands on this page are available in the [verification branch](https://github.com/oodler577/p5-App-Pmux/tree/verify/pane-copy-mode). See [Platform verification](Platform-verification) for the desktop test status.
+
 Press the prefix, **Ctrl-b** by default, then one of these keys.
 
 | Key | Action |
@@ -11,7 +13,7 @@ Press the prefix, **Ctrl-b** by default, then one of these keys.
 | `T`, `,`, `$` | Title a pane, name a window or name a session. |
 | `d` | Detach. |
 | `[` or Page Up | Browse scrollback. |
-| `]` | Paste the latest pmux buffer. |
+| `]` | Paste the latest pmux buffer with `paste-buffer -p`. |
 | `:` | Open the command prompt. |
 | Ctrl-b again | Send literal Ctrl-b to the pane. Pvim uses it for page-back. |
 
